@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TBR Randomizer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .randomizer {
+            text-align: center;
+            max-width: 450px;
+            width: 100%;
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .book-count {
+            font-size: 16px;
+            opacity: 0.7;
+            margin-bottom: 20px;
+        }
+
+        .filter-dropdown {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid;
+            border-radius: 10px;
+            font-size: 15px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        .filter-dropdown:focus {
+            outline: none;
+        }
+
+        .pick-btn {
+            width: 100%;
+            padding: 18px 28px;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .pick-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .pick-btn:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 30px;
+            min-height: 120px;
+        }
+
+        .book-display {
+            font-size: 22px;
+            font-weight: 600;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 20px;
+            animation: fadeIn 0.5s;
+            line-height: 1.4;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .tag-badge {
+            display: inline-block;
+            font-size: 13px;
+            padding: 4px 12px;
+            border-radius: 12px;
+            margin-top: 8px;
+            font-weight: 500;
+            text-transform: capitalize;
+        }
+    </style>
+</head>
+<body>
+    <div class="randomizer" id="randomizer">
+        <div class="title">📚 Pick My Next Book</div>
+        <div class="book-count" id="book-count"></div>
+        <select class="filter-dropdown" id="filter-dropdown">
+            <option value="">All Books</option>
+        </select>
+        <button class="pick-btn" id="pick-btn">🎲 Surprise Me!</button>
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        // Get URL parameters
+        const params = new URLSearchParams(window.location.search);
+        
+        // Parse settings
+        const settings = {
+            books: JSON.parse(params.get('books') || '[{"title":"Add books in the builder!","tag":""}]'),
+            showFilter: params.get('showFilter') !== 'false',
+            showCount: params.get('showCount') !== 'false',
+            showBorder: params.get('showBorder') === 'true',
+            compactMode: params.get('compactMode') === 'true',
+            darkMode: params.get('darkMode') === 'true',
+            buttonColor: params.get('buttonColor') || '#667eea',
+            textColor: params.get('textColor') || '#37352F',
+            bgColor: params.get('bgColor') || '#FFFFFF'
+        };
+
+        // Apply styles
+        document.body.style.background = settings.bgColor;
+        
+        const randomizer = document.getElementById('randomizer');
+        const title = document.querySelector('.title');
+        const bookCount = document.getElementById('book-count');
+        const filterDropdown = document.getElementById('filter-dropdown');
+        const pickBtn = document.getElementById('pick-btn');
+        const result = document.getElementById('result');
+
+        // Apply text color
+        title.style.color = settings.textColor;
+        bookCount.style.color = settings.textColor;
+        filterDropdown.style.color = settings.textColor;
+        filterDropdown.style.background = settings.bgColor;
+        filterDropdown.style.borderColor = settings.buttonColor + '55';
+
+        // Apply button color
+        pickBtn.style.background = settings.buttonColor;
+        pickBtn.style.boxShadow = `0 4px 12px ${settings.buttonColor}66`;
+
+        pickBtn.addEventListener('mouseover', function() {
+            this.style.boxShadow = `0 6px 16px ${settings.buttonColor}88`;
+        });
+
+        pickBtn.addEventListener('mouseout', function() {
+            this.style.boxShadow = `0 4px 12px ${settings.buttonColor}66`;
+        });
+
+        // Apply border if enabled
+        if (settings.showBorder) {
+            randomizer.style.border = `2px solid ${settings.buttonColor}`;
+            randomizer.style.borderRadius = '20px';
+            randomizer.style.padding = settings.compactMode ? '25px' : '35px';
+        } else {
+            randomizer.style.padding = settings.compactMode ? '15px' : '25px';
+        }
+
+        // Apply compact mode
+        if (settings.compactMode) {
+            title.style.fontSize = '22px';
+            bookCount.style.fontSize = '14px';
+            filterDropdown.style.fontSize = '14px';
+            filterDropdown.style.padding = '10px 14px';
+            pickBtn.style.fontSize = '15px';
+            pickBtn.style.padding = '14px 22px';
+        }
+
+        // Show/hide elements
+        if (!settings.showFilter) {
+            filterDropdown.style.display = 'none';
+        }
+
+        if (!settings.showCount) {
+            bookCount.style.display = 'none';
+        }
+
+        // Set book count
+        bookCount.textContent = `${settings.books.length} books in TBR`;
+
+        // Populate filter dropdown with unique tags
+        const uniqueTags = [...new Set(settings.books.map(b => b.tag).filter(t => t))];
+        uniqueTags.forEach(tag => {
+            const option = document.createElement('option');
+            option.value = tag;
+            option.textContent = tag.charAt(0).toUpperCase() + tag.slice(1);
+            filterDropdown.appendChild(option);
+        });
+
+        // Track current filter
+        let currentFilter = '';
+
+        filterDropdown.addEventListener('change', function() {
+            currentFilter = this.value;
+            result.innerHTML = '';
+        });
+
+        // Pick book function
+        function pickBook() {
+            const filtered = currentFilter 
+                ? settings.books.filter(b => b.tag === currentFilter)
+                : settings.books;
+            
+            if (filtered.length === 0) {
+                result.innerHTML = `
+                    <div class="book-display" style="background: ${settings.buttonColor}22; color: ${settings.textColor};">
+                        No books match this filter! 🤔
+                    </div>
+                `;
+                return;
+            }
+            
+            const randomIndex = Math.floor(Math.random() * filtered.length);
+            const picked = filtered[randomIndex];
+            
+            const tagBadge = picked.tag 
+                ? `<div class="tag-badge" style="background: ${settings.buttonColor}33; color: ${settings.textColor};">${picked.tag}</div>`
+                : '';
+            
+            result.innerHTML = `
+                <div class="book-display" style="background: ${settings.buttonColor}22; color: ${settings.buttonColor};">
+                    ${picked.title}
+                    ${tagBadge}
+                </div>
+            `;
+        }
+
+        pickBtn.addEventListener('click', pickBook);
+    </script>
+</body>
+</html>

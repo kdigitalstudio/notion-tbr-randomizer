@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TBR Randomizer Widget Builder | KDigitalStudio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #E8DFF5 0%, #FCE1E4 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Ko-fi Container */
+        .kofi-container {
+            position: fixed;
+            left: calc(50% + 350px);
+            top: calc(50% - 100px);
+            transform: translateY(-50%);
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 200px;
+            z-index: 1000;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .kofi-container:hover {
+            transform: translateY(-50%) translateY(-2px);
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Feedback Container */
+        .feedback-container {
+            position: fixed;
+            left: calc(50% + 350px);
+            top: calc(50% + 100px);
+            transform: translateY(-50%);
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 200px;
+            z-index: 1000;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .feedback-container:hover {
+            transform: translateY(-50%) translateY(-2px);
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .kofi-text,
+        .feedback-text {
+            font-size: 14px;
+            color: #4a5568;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .kofi-button,
+        .feedback-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #b794d5 0%, #f4c3d9 100%);
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 13px;
+            transition: transform 0.2s ease;
+        }
+
+        .kofi-button:hover,
+        .feedback-button:hover {
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 768px) {
+            .kofi-container {
+                position: static;
+                transform: none;
+                margin: 0 auto 20px;
+                max-width: 250px;
+            }
+            
+            .kofi-container:hover {
+                transform: translateY(-2px);
+            }
+
+            .feedback-container {
+                position: static;
+                transform: none;
+                margin: 0 auto 20px;
+                max-width: 250px;
+            }
+            
+            .feedback-container:hover {
+                transform: translateY(-2px);
+            }
+        }
+
+        h1 {
+            font-size: 28px;
+            color: #2d3748;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 40px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="color"],
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        input[type="color"] {
+            height: 50px;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .book-list {
+            margin-top: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .book-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: #f7fafc;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .book-item input[type="text"] {
+            flex: 1;
+            padding: 8px 12px;
+            margin-bottom: 0;
+        }
+
+        .book-item select {
+            width: 120px;
+            padding: 8px 12px;
+            margin-bottom: 0;
+        }
+
+        .book-item .remove-btn {
+            padding: 8px 12px;
+            background: #fc8181;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+
+        .book-item .remove-btn:hover {
+            background: #f56565;
+        }
+
+        .add-book-btn {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .add-book-btn:hover {
+            background: #5a67d8;
+        }
+
+        .toggle-group {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .toggle-group.single {
+            grid-template-columns: 1fr;
+        }
+
+        .toggle-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .toggle-item:has(input:checked) {
+            border-color: #667eea;
+            background: #f7fafc;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 40px;
+            height: 20px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #cbd5e0;
+            transition: 0.3s;
+            border-radius: 20px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #667eea;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+
+        .color-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .color-row:last-child {
+            border-bottom: none;
+        }
+
+        .color-row label {
+            margin-bottom: 0;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .color-row-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .color-hex {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #718096;
+        }
+
+        .color-row input[type="color"] {
+            width: 36px;
+            height: 36px;
+            padding: 2px;
+            border-radius: 8px;
+        }
+
+        .preview-section {
+            margin: 40px 0;
+            padding: 30px;
+            background: #f7fafc;
+            border-radius: 15px;
+            text-align: center;
+            position: relative;
+        }
+
+        .preview-label {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        #preview-frame {
+            width: 100%;
+            height: 350px;
+            border: 2px dashed #cbd5e0;
+            border-radius: 10px;
+            background: white;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #E8DFF5 0%, #FCE1E4 100%);
+            color: #453952;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .result-section {
+            display: none;
+            margin-top: 30px;
+            padding: 25px;
+            background: #f0fff4;
+            border: 2px solid #9ae6b4;
+            border-radius: 12px;
+        }
+
+        .result-section.show {
+            display: block;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .url-display {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            word-break: break-all;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #4a5568;
+            margin-bottom: 15px;
+        }
+
+        .copy-btn {
+            width: 100%;
+            padding: 12px;
+            background: #48bb78;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: #38a169;
+        }
+
+        .copy-btn.copied {
+            background: #2d3748;
+        }
+
+        .instructions {
+            margin-top: 20px;
+            padding: 20px;
+            background: #edf2f7;
+            border-radius: 10px;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #4a5568;
+        }
+
+        .instructions strong {
+            color: #2d3748;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #718096;
+            font-size: 13px;
+        }
+
+        .footer a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .section-divider {
+            border-top: 2px solid #e2e8f0;
+            margin: 30px 0;
+            padding-top: 20px;
+        }
+
+        .section-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #718096;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .info-box {
+            background: #edf2f7;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #4a5568;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .book-count {
+            background: #667eea;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Ko-fi Support Box -->
+    <div class="kofi-container">
+        <div class="kofi-text">Are you loving it? Thank you for your support!</div>
+        <a href="https://ko-fi.com/kdigitalstudio" target="_blank" class="kofi-button">
+            ☕ Buy me a diet coke
+        </a>
+    </div>
+
+    <!-- Feedback Box -->
+    <div class="feedback-container">
+        <div class="feedback-text">Have feedback or a feature request?</div>
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLSfns1MuZ5_-2Ks7enwSlN4VTMFqJ4LW60yn3Ujex4Uxn0CaXw/viewform?usp=header" target="_blank" class="feedback-button">
+            📝 Share feedback
+        </a>
+    </div>
+
+    <div class="container">
+        <h1>📚 TBR Randomizer Widget Builder</h1>
+        <p class="subtitle">Let fate choose your next read from your TBR pile</p>
+
+        <form id="tbr-form">
+            <!-- Book List -->
+            <div class="section-title">Your TBR List <span class="book-count" id="book-count">3</span></div>
+
+            <div class="info-box">
+                📖 Add your To Be Read books! Optionally tag them by genre, length, or mood to filter when picking your next read.
+            </div>
+
+            <div class="form-group">
+                <label>Books</label>
+                <div class="book-list" id="book-list">
+                    <div class="book-item" data-index="0">
+                        <input type="text" placeholder="Book title" value="The Midnight Library" class="book-title">
+                        <select class="book-tag">
+                            <option value="">Any</option>
+                            <option value="fiction" selected>Fiction</option>
+                            <option value="nonfiction">Non-Fiction</option>
+                            <option value="fantasy">Fantasy</option>
+                            <option value="romance">Romance</option>
+                            <option value="mystery">Mystery</option>
+                            <option value="scifi">Sci-Fi</option>
+                            <option value="short">Short</option>
+                            <option value="long">Long</option>
+                        </select>
+                        <button type="button" class="remove-btn" onclick="removeBook(0)">✕</button>
+                    </div>
+                    <div class="book-item" data-index="1">
+                        <input type="text" placeholder="Book title" value="Project Hail Mary" class="book-title">
+                        <select class="book-tag">
+                            <option value="">Any</option>
+                            <option value="fiction">Fiction</option>
+                            <option value="nonfiction">Non-Fiction</option>
+                            <option value="fantasy">Fantasy</option>
+                            <option value="romance">Romance</option>
+                            <option value="mystery">Mystery</option>
+                            <option value="scifi" selected>Sci-Fi</option>
+                            <option value="short">Short</option>
+                            <option value="long">Long</option>
+                        </select>
+                        <button type="button" class="remove-btn" onclick="removeBook(1)">✕</button>
+                    </div>
+                    <div class="book-item" data-index="2">
+                        <input type="text" placeholder="Book title" value="Atomic Habits" class="book-title">
+                        <select class="book-tag">
+                            <option value="">Any</option>
+                            <option value="fiction">Fiction</option>
+                            <option value="nonfiction" selected>Non-Fiction</option>
+                            <option value="fantasy">Fantasy</option>
+                            <option value="romance">Romance</option>
+                            <option value="mystery">Mystery</option>
+                            <option value="scifi">Sci-Fi</option>
+                            <option value="short">Short</option>
+                            <option value="long">Long</option>
+                        </select>
+                        <button type="button" class="remove-btn" onclick="removeBook(2)">✕</button>
+                    </div>
+                </div>
+                <button type="button" class="add-book-btn" onclick="addBook()">+ Add Book</button>
+            </div>
+
+            <!-- Display Options -->
+            <div class="section-divider"></div>
+            <div class="section-title">Display Options</div>
+
+            <div class="form-group">
+                <div class="toggle-group">
+                    <div class="toggle-item">
+                        <span>Show Filter Dropdown</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="show-filter" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="toggle-item">
+                        <span>Show Book Count</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="show-count" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="toggle-item">
+                        <span>Show Border</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="show-border">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="toggle-item">
+                        <span>Compact Mode</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="compact-mode">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Theme</label>
+                <div class="toggle-group single">
+                    <div class="toggle-item">
+                        <span>Dark Mode</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="dark-mode">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Style Section -->
+            <div class="section-divider"></div>
+            <div class="section-title">Style</div>
+
+            <div class="form-group">
+                <div class="color-row">
+                    <label for="button-color">Button Color</label>
+                    <div class="color-row-right">
+                        <span class="color-hex" id="button-color-hex">#667EEA</span>
+                        <input type="color" id="button-color" value="#667eea">
+                    </div>
+                </div>
+                <div class="color-row">
+                    <label for="text-color">Text Color</label>
+                    <div class="color-row-right">
+                        <span class="color-hex" id="text-color-hex">#37352F</span>
+                        <input type="color" id="text-color" value="#37352F">
+                    </div>
+                </div>
+                <div class="color-row">
+                    <label for="bg-color">Background Color</label>
+                    <div class="color-row-right">
+                        <span class="color-hex" id="bg-color-hex">#FFFFFF</span>
+                        <input type="color" id="bg-color" value="#FFFFFF">
+                    </div>
+                </div>
+            </div>
+
+            <div class="preview-section">
+                <div class="preview-label">Preview</div>
+                <iframe id="preview-frame" src=""></iframe>
+            </div>
+
+            <button type="submit" class="generate-btn">Generate Widget URL</button>
+        </form>
+
+        <div id="result-section" class="result-section">
+            <div class="result-label">✅ Your TBR Randomizer Widget URL:</div>
+            <div id="url-display" class="url-display"></div>
+            <button id="copy-btn" class="copy-btn">Copy URL</button>
+            
+            <div class="instructions">
+                <strong>How to add to Notion:</strong><br>
+                1. Copy the URL above<br>
+                2. In your Notion page, type <code>/embed</code><br>
+                3. Paste the URL and press Enter<br>
+                4. Click "🎲 Surprise Me!" to get a random book pick!<br><br>
+                <strong>Tip:</strong> Use the filter dropdown to narrow by genre, length, or mood before picking.
+            </div>
+        </div>
+
+        <div class="footer">
+            Made with ♥ by <a href="https://kdigitalstudio.com" target="_blank">KDigitalStudio</a>
+        </div>
+    </div>
+
+    <script>
+        // Base URL
+        const WIDGET_BASE_URL = 'https://kdigitalstudio.github.io/notion-tbr-randomizer/tbr-widget.html';
+
+        // Get form elements
+        const form = document.getElementById('tbr-form');
+        const previewFrame = document.getElementById('preview-frame');
+        const resultSection = document.getElementById('result-section');
+        const urlDisplay = document.getElementById('url-display');
+        const copyBtn = document.getElementById('copy-btn');
+
+        // Settings object
+        const settings = {
+            books: [
+                { title: 'The Midnight Library', tag: 'fiction' },
+                { title: 'Project Hail Mary', tag: 'scifi' },
+                { title: 'Atomic Habits', tag: 'nonfiction' }
+            ],
+            showFilter: true,
+            showCount: true,
+            showBorder: false,
+            compactMode: false,
+            darkMode: false,
+            buttonColor: '#667eea',
+            textColor: '#37352F',
+            bgColor: '#FFFFFF'
+        };
+
+        let bookCount = 3;
+
+        // Update book count display
+        function updateBookCount() {
+            document.getElementById('book-count').textContent = bookCount;
+        }
+
+        // Add book
+        function addBook() {
+            if (bookCount >= 50) {
+                alert('Maximum 50 books allowed');
+                return;
+            }
+
+            const bookList = document.getElementById('book-list');
+            const newBook = document.createElement('div');
+            newBook.className = 'book-item';
+            newBook.setAttribute('data-index', bookCount);
+            newBook.innerHTML = `
+                <input type="text" placeholder="Book title" value="New Book" class="book-title">
+                <select class="book-tag">
+                    <option value="">Any</option>
+                    <option value="fiction">Fiction</option>
+                    <option value="nonfiction">Non-Fiction</option>
+                    <option value="fantasy">Fantasy</option>
+                    <option value="romance">Romance</option>
+                    <option value="mystery">Mystery</option>
+                    <option value="scifi">Sci-Fi</option>
+                    <option value="short">Short</option>
+                    <option value="long">Long</option>
+                </select>
+                <button type="button" class="remove-btn" onclick="removeBook(${bookCount})">✕</button>
+            `;
+            bookList.appendChild(newBook);
+
+            settings.books.push({ title: 'New Book', tag: '' });
+            bookCount++;
+            updateBookCount();
+
+            attachBookListeners();
+            updatePreview();
+        }
+
+        // Remove book
+        function removeBook(index) {
+            if (bookCount <= 1) {
+                alert('Must have at least 1 book in your TBR');
+                return;
+            }
+
+            const bookItem = document.querySelector(`[data-index="${index}"]`);
+            if (bookItem) {
+                bookItem.remove();
+                bookCount--;
+                updateBookCount();
+                updateBooksFromDOM();
+                updatePreview();
+            }
+        }
+
+        // Update books array from DOM
+        function updateBooksFromDOM() {
+            const bookItems = document.querySelectorAll('.book-item');
+            settings.books = [];
+            bookItems.forEach(item => {
+                const title = item.querySelector('.book-title').value;
+                const tag = item.querySelector('.book-tag').value;
+                settings.books.push({ title, tag });
+            });
+        }
+
+        // Attach listeners to book inputs
+        function attachBookListeners() {
+            document.querySelectorAll('.book-title').forEach(input => {
+                input.addEventListener('input', function() {
+                    updateBooksFromDOM();
+                    updatePreview();
+                });
+            });
+
+            document.querySelectorAll('.book-tag').forEach(select => {
+                select.addEventListener('change', function() {
+                    updateBooksFromDOM();
+                    updatePreview();
+                });
+            });
+        }
+
+        // Color pickers
+        const colorInputs = [
+            { id: 'button-color', key: 'buttonColor', hexId: 'button-color-hex' },
+            { id: 'text-color', key: 'textColor', hexId: 'text-color-hex' },
+            { id: 'bg-color', key: 'bgColor', hexId: 'bg-color-hex' }
+        ];
+
+        colorInputs.forEach(({ id, key, hexId }) => {
+            const input = document.getElementById(id);
+            const hex = document.getElementById(hexId);
+            input.addEventListener('input', function() {
+                settings[key] = this.value;
+                hex.textContent = this.value.toUpperCase();
+                updatePreview();
+            });
+        });
+
+        // Toggle switches
+        const toggles = [
+            { id: 'show-filter', key: 'showFilter' },
+            { id: 'show-count', key: 'showCount' },
+            { id: 'show-border', key: 'showBorder' },
+            { id: 'compact-mode', key: 'compactMode' },
+            { id: 'dark-mode', key: 'darkMode' }
+        ];
+
+        toggles.forEach(({ id, key }) => {
+            document.getElementById(id).addEventListener('change', function() {
+                settings[key] = this.checked;
+                
+                // If dark mode is toggled, update color defaults
+                if (key === 'darkMode') {
+                    if (this.checked) {
+                        settings.bgColor = '#191919';
+                        settings.textColor = '#FFFFFF';
+                        document.getElementById('bg-color').value = '#191919';
+                        document.getElementById('text-color').value = '#FFFFFF';
+                        document.getElementById('bg-color-hex').textContent = '#191919';
+                        document.getElementById('text-color-hex').textContent = '#FFFFFF';
+                    } else {
+                        settings.bgColor = '#FFFFFF';
+                        settings.textColor = '#37352F';
+                        document.getElementById('bg-color').value = '#FFFFFF';
+                        document.getElementById('text-color').value = '#37352F';
+                        document.getElementById('bg-color-hex').textContent = '#FFFFFF';
+                        document.getElementById('text-color-hex').textContent = '#37352F';
+                    }
+                }
+                
+                updatePreview();
+            });
+        });
+
+        // Generate widget URL
+        function generateWidgetURL() {
+            const params = new URLSearchParams();
+            params.append('books', JSON.stringify(settings.books));
+            params.append('showFilter', settings.showFilter);
+            params.append('showCount', settings.showCount);
+            params.append('showBorder', settings.showBorder);
+            params.append('compactMode', settings.compactMode);
+            params.append('darkMode', settings.darkMode);
+            params.append('buttonColor', settings.buttonColor);
+            params.append('textColor', settings.textColor);
+            params.append('bgColor', settings.bgColor);
+            return WIDGET_BASE_URL + '?' + params.toString();
+        }
+
+        // Update preview
+        function updatePreview() {
+            const widgetHTML = generateWidgetHTML();
+            const blob = new Blob([widgetHTML], { type: 'text/html' });
+            const blobURL = URL.createObjectURL(blob);
+            previewFrame.src = blobURL;
+        }
+
+        // Generate widget HTML for preview
+        function generateWidgetHTML() {
+            const s = settings;
+            const padding = s.compactMode ? '20px' : '30px';
+            const fontSize = s.compactMode ? '14px' : '16px';
+            const buttonSize = s.compactMode ? '14px' : '16px';
+
+            return `<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { 
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: ${s.bgColor};
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+.randomizer {
+    text-align: center;
+    padding: ${padding};
+    ${s.showBorder ? `border: 2px solid ${s.buttonColor}; border-radius: 16px;` : ''}
+    max-width: 400px;
+}
+.title {
+    font-size: 24px;
+    font-weight: 600;
+    color: ${s.textColor};
+    margin-bottom: 20px;
+}
+.book-count {
+    font-size: ${fontSize};
+    color: ${s.textColor};
+    opacity: 0.7;
+    margin-bottom: 15px;
+    display: ${s.showCount ? 'block' : 'none'};
+}
+.filter-dropdown {
+    width: 100%;
+    padding: 10px 14px;
+    border: 2px solid ${s.buttonColor}33;
+    border-radius: 8px;
+    font-size: ${fontSize};
+    margin-bottom: 20px;
+    background: ${s.bgColor};
+    color: ${s.textColor};
+    display: ${s.showFilter ? 'block' : 'none'};
+    cursor: pointer;
+}
+.pick-btn {
+    width: 100%;
+    padding: 16px 24px;
+    background: ${s.buttonColor};
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: ${buttonSize};
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 12px ${s.buttonColor}44;
+}
+.pick-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px ${s.buttonColor}66;
+}
+.result {
+    margin-top: 30px;
+    min-height: 100px;
+}
+.book-display {
+    font-size: 20px;
+    font-weight: 600;
+    color: ${s.buttonColor};
+    padding: 20px;
+    background: ${s.buttonColor}11;
+    border-radius: 12px;
+    margin-top: 20px;
+    animation: fadeIn 0.5s;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style></head><body>
+<div class="randomizer">
+    <div class="title">📚 Pick My Next Book</div>
+    <div class="book-count">${s.books.length} books in TBR</div>
+    ${s.showFilter ? `<select class="filter-dropdown">
+        <option value="">All Books</option>
+        <option value="fiction">Fiction</option>
+        <option value="nonfiction">Non-Fiction</option>
+        <option value="fantasy">Fantasy</option>
+        <option value="romance">Romance</option>
+        <option value="mystery">Mystery</option>
+        <option value="scifi">Sci-Fi</option>
+        <option value="short">Short</option>
+        <option value="long">Long</option>
+    </select>` : ''}
+    <button class="pick-btn" onclick="pickBook()">🎲 Surprise Me!</button>
+    <div class="result" id="result"></div>
+</div>
+<script>
+const books = ${JSON.stringify(s.books)};
+let currentFilter = '';
+
+${s.showFilter ? `
+document.querySelector('.filter-dropdown').addEventListener('change', function() {
+    currentFilter = this.value;
+    document.getElementById('result').innerHTML = '';
+});
+` : ''}
+
+function pickBook() {
+    const filtered = currentFilter ? books.filter(b => b.tag === currentFilter) : books;
+    
+    if (filtered.length === 0) {
+        document.getElementById('result').innerHTML = '<div class="book-display">No books match this filter! 🤔</div>';
+        return;
+    }
+    
+    const randomIndex = Math.floor(Math.random() * filtered.length);
+    const picked = filtered[randomIndex];
+    
+    document.getElementById('result').innerHTML = '<div class="book-display">' + picked.title + '</div>';
+}
+<\/script>
+</body></html>`;
+        }
+
+        // Form submission
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const url = generateWidgetURL();
+            urlDisplay.textContent = url;
+            resultSection.classList.add('show');
+            resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+
+        // Copy URL
+        copyBtn.addEventListener('click', function() {
+            const url = urlDisplay.textContent;
+            
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(function() {
+                    copyBtn.textContent = '✓ Copied!';
+                    copyBtn.classList.add('copied');
+                    setTimeout(function() {
+                        copyBtn.textContent = 'Copy URL';
+                        copyBtn.classList.remove('copied');
+                    }, 2000);
+                }).catch(function() {
+                    fallbackCopyTextToClipboard(url);
+                });
+            } else {
+                fallbackCopyTextToClipboard(url);
+            }
+        });
+
+        function fallbackCopyTextToClipboard(text) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.top = '0';
+            textArea.style.left = '0';
+            textArea.style.width = '2em';
+            textArea.style.height = '2em';
+            textArea.style.padding = '0';
+            textArea.style.border = 'none';
+            textArea.style.outline = 'none';
+            textArea.style.boxShadow = 'none';
+            textArea.style.background = 'transparent';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    copyBtn.textContent = '✓ Copied!';
+                    copyBtn.classList.add('copied');
+                    setTimeout(function() {
+                        copyBtn.textContent = 'Copy URL';
+                        copyBtn.classList.remove('copied');
+                    }, 2000);
+                }
+            } catch (err) {
+                copyBtn.textContent = '❌ Copy failed';
+                setTimeout(function() {
+                    copyBtn.textContent = 'Copy URL';
+                }, 3000);
+            }
+            
+            document.body.removeChild(textArea);
+        }
+
+        // Initial setup
+        attachBookListeners();
+        updatePreview();
+    </script>
+</body>
+</html>
